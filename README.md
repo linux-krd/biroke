@@ -11,16 +11,16 @@ Sticky notes for the Ubuntu desktop
 </div>
 
 ---
-![](https://github.com/linux-krd/biroke/blob/main/Screenshot_From_2026-12-26_01-13-50.jpg)
----
+
 <a id="ku"></a>
 <div dir="rtl">
 
 ## کوردی
 
-ئەپی **bîroke** بەرنامەیەکی سادەی تێبینیی لکاوە بۆ دێسکتۆپی ئوبونتو.
+**bîroke** بەرنامەیەکی سادەی تێبینیی لکاوە بۆ دێسکتۆپی ئوبونتو.
 
 - چەندین تێبینی، لەگەڵ پاشەکەوتکردنی خۆکار
+- قفڵکردنی شوێنی تێبینی
 - حەوت ڕەنگ
 - نووسین لە ڕاست بۆ چەپ و چەپ بۆ ڕاست
 - لیستی ئەرک: `[ ]` و `[X]`
@@ -32,7 +32,7 @@ Sticky notes for the Ubuntu desktop
 </div>
 
 ```bash
-sudo apt install ./biroke_1.2.0_all.deb
+sudo apt install ./biroke_1.3.1_all.deb
 ```
 
 ---
@@ -45,6 +45,7 @@ sudo apt install ./biroke_1.2.0_all.deb
 **bîroke** یک برنامه‌ی ساده‌ی یادداشت چسبان برای دسکتاپ اوبونتو است.
 
 - چند یادداشت هم‌زمان، با ذخیره‌ی خودکار
+- قفل کردن جای یادداشت
 - هفت رنگ
 - نوشتن راست به چپ و چپ به راست
 - فهرست کارها: `[ ]` و `[X]`
@@ -56,7 +57,7 @@ sudo apt install ./biroke_1.2.0_all.deb
 </div>
 
 ```bash
-sudo apt install ./biroke_1.2.0_all.deb
+sudo apt install ./biroke_1.3.1_all.deb
 ```
 
 ---
@@ -69,6 +70,7 @@ sudo apt install ./biroke_1.2.0_all.deb
 **bîroke** تطبيق بسيط للملاحظات اللاصقة على سطح مكتب أوبونتو.
 
 - عدة ملاحظات مع الحفظ التلقائي
+- قفل موضع الملاحظة
 - سبعة ألوان
 - الكتابة من اليمين إلى اليسار ومن اليسار إلى اليمين
 - قوائم المهام: `[ ]` و `[X]`
@@ -80,7 +82,7 @@ sudo apt install ./biroke_1.2.0_all.deb
 </div>
 
 ```bash
-sudo apt install ./biroke_1.2.0_all.deb
+sudo apt install ./biroke_1.3.1_all.deb
 ```
 
 ---
@@ -92,6 +94,7 @@ sudo apt install ./biroke_1.2.0_all.deb
 **bîroke** is a simple sticky-note app for the Ubuntu desktop.
 
 - Multiple notes, saved automatically
+- Lock a note in place
 - Seven colors
 - Right-to-left and left-to-right writing
 - Task lists: `[ ]` and `[X]`
@@ -101,7 +104,7 @@ sudo apt install ./biroke_1.2.0_all.deb
 **Install:** download the `.deb` file from Releases, then run:
 
 ```bash
-sudo apt install ./biroke_1.2.0_all.deb
+sudo apt install ./biroke_1.3.1_all.deb
 ```
 
 **Run from source:**

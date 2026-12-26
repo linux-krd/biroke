@@ -13,16 +13,16 @@ COLORS = ["#ffffff", "#fff3a8", "#ffd6e0", "#d4f0c8", "#cfe8fb", "#e6dcfa", "#ff
 CONFIG = os.path.join(GLib.get_user_data_dir(), "biroke", "settings.json")
 FONTS = ["Vazirmatn", "IBM Plex Sans Arabic"]
 LANGS = {"ckb": "کوردی", "fa": "فارسی", "ar": "العربية", "en": "English"}
-KEYS = ("add", "erase", "settings", "rtl", "ltr", "task", "font", "lang", "ask", "no", "yes")
+KEYS = ("add", "erase", "settings", "rtl", "ltr", "task", "font", "lang", "ask", "no", "yes", "lock", "unlock")
 T = {k: dict(zip(KEYS, v)) for k, v in {
     "ckb": ("تێبینیی نوێ", "سڕینەوەی تێبینی", "ڕێکخستن", "ڕاست بۆ چەپ", "چەپ بۆ ڕاست", "ئەرک",
-            "فۆنت", "زمان", "ئەم تێبینییە بسڕدرێتەوە؟", "نەخێر", "سڕینەوە"),
+            "فۆنت", "زمان", "ئەم تێبینییە بسڕدرێتەوە؟", "نەخێر", "سڕینەوە", "قفڵکردنی شوێن", "کردنەوەی قفڵ"),
     "fa": ("یادداشت تازه", "حذف یادداشت", "تنظیمات", "راست به چپ", "چپ به راست", "تسک",
-           "فونت", "زبان", "این یادداشت حذف شود؟", "نه", "حذف"),
+           "فونت", "زبان", "این یادداشت حذف شود؟", "نه", "حذف", "قفل کردن جای پنجره", "باز کردن قفل"),
     "ar": ("ملاحظة جديدة", "حذف الملاحظة", "الإعدادات", "من اليمين إلى اليسار",
-           "من اليسار إلى اليمين", "مهمة", "الخط", "اللغة", "هل تريد حذف هذه الملاحظة؟", "لا", "حذف"),
+           "من اليسار إلى اليمين", "مهمة", "الخط", "اللغة", "هل تريد حذف هذه الملاحظة؟", "لا", "حذف", "قفل موضع النافذة", "فتح القفل"),
     "en": ("New note", "Delete note", "Settings", "Right to left", "Left to right", "Task",
-           "Font", "Language", "Delete this note?", "No", "Delete"),
+           "Font", "Language", "Delete this note?", "No", "Delete", "Lock position", "Unlock"),
 }.items()}
 MARK = re.compile(r"^[\u200e\u200f]?\[( |X)\] ?")
 TYPED = re.compile(r"^[\u200e\u200f]?\[([ xX]?)\] ?")
@@ -59,14 +59,18 @@ class Note(Gtk.ApplicationWindow):
         # toolbar; dragging its empty area moves the note
         bar = Gtk.EventBox(visible_window=False)
         bar.connect("button-press-event", self.drag)
-        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=6, margin_bottom=4)
-        bar.add(row)
+        strip = Gtk.Box(margin_top=6, margin_bottom=4)
+        bar.add(strip)
+        row = Gtk.Box(spacing=8)
+        strip.set_center_widget(row)
+        self.lock = self.button("lock-keyhole-minimalistic-unlocked-svgrepo-com.png", "",
+                                self.toggle_lock)
         add = self.button("add-svgrepo-com.svg", "", lambda b: app.new_note(self))
         erase = self.button("eraser-svgrepo-com.svg", "", self.delete)
         brush = self.button("paint-brush-art-and-design-svgrepo-com.svg", "", None, Gtk.MenuButton)
         self.tools = (add, erase, brush)
         brush.connect("toggled", self.make_room)
-        for b in (add, erase, brush):
+        for b in (add, erase, self.lock, brush):
             row.pack_start(b, False, False, 0)
         card.pack_start(bar, False, False, 0)
         line = Gtk.Box(halign=Gtk.Align.CENTER)
@@ -83,11 +87,12 @@ class Note(Gtk.ApplicationWindow):
         scroll.add(self.view)
         card.pack_start(scroll, True, True, 0)
 
-        grip = Gtk.EventBox(halign=Gtk.Align.START, valign=Gtk.Align.END, margin=20)
+        grip = Gtk.EventBox(halign=Gtk.Align.END, valign=Gtk.Align.END, margin=20)
         grip.set_visible_window(False)
         grip.add(Gtk.Image.new_from_pixbuf(icon("drag-handle-corner-svgrepo-com.png", 20)))
         grip.connect("button-press-event", self.resize_drag)
         overlay.add_overlay(grip)
+        self.grip = grip
 
         pin = Gtk.Image.new_from_pixbuf(icon("safe-pin-svgrepo-com.png", 56))
         pin.set_halign(Gtk.Align.START)
@@ -110,6 +115,7 @@ class Note(Gtk.ApplicationWindow):
         self.connect("configure-event", self.moved)
         self.connect("delete-event", lambda *a: (app.quit_all(), True)[1])
         self.show_all()
+        self.show_lock()
         self.view.grab_focus()
 
     def button(self, name, tip, action, kind=Gtk.Button):
@@ -118,6 +124,19 @@ class Note(Gtk.ApplicationWindow):
         if action:
             b.connect("clicked", action)
         return b
+
+    def toggle_lock(self, _):
+        self.data["x"], self.data["y"] = self.get_position()
+        self.data["locked"] = not self.data.get("locked", False)
+        self.show_lock()
+        self.app.save()
+
+    def show_lock(self):
+        locked = self.data.get("locked", False)
+        name = "lock-keyhole-minimalistic%s-svgrepo-com.png" % ("" if locked else "-unlocked")
+        self.lock.get_child().set_from_pixbuf(icon(name, 26))
+        self.lock.set_tooltip_text(self.tr("unlock" if locked else "lock"))
+        self.grip.set_visible(not locked)
 
     def make_room(self, brush):
         # GTK moves a popover to the side when the window is too short for it
@@ -133,6 +152,8 @@ class Note(Gtk.ApplicationWindow):
         for button, key in zip(self.tools, ("add", "erase", "settings")):
             button.set_tooltip_text(self.tr(key))
         self.tools[2].set_popover(self.settings())
+        if hasattr(self, "grip"):
+            self.show_lock()
 
     def settings(self):
         pop = Gtk.Popover(position=Gtk.PositionType.BOTTOM)
@@ -159,8 +180,9 @@ class Note(Gtk.ApplicationWindow):
 
         def choices(title, items, current, choose):
             box.add(Gtk.Separator())
-            box.add(Gtk.Label(label=self.tr(title), xalign=0))
-            grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=6)
+            box.add(Gtk.Label(label=self.tr(title), xalign=0.5))
+            grid = Gtk.Grid(column_homogeneous=True, column_spacing=12,
+                            row_spacing=6, halign=Gtk.Align.CENTER)
             box.add(grid)
             checks = {}
             def toggled(check, value):
@@ -302,15 +324,20 @@ class Note(Gtk.ApplicationWindow):
         return False
 
     def drag(self, _, e):
-        if e.button == 1:
+        if e.button == 1 and not self.data.get("locked"):
             self.begin_move_drag(e.button, int(e.x_root), int(e.y_root), e.time)
 
     def resize_drag(self, _, e):
-        self.begin_resize_drag(Gdk.WindowEdge.SOUTH_WEST, e.button,
+        self.begin_resize_drag(Gdk.WindowEdge.SOUTH_EAST, e.button,
                                int(e.x_root), int(e.y_root), e.time)
 
     def moved(self, *_):
-        self.data["x"], self.data["y"] = self.get_position()
+        if self.data.get("locked"):
+            # the window manager can still move it (Super + drag), so put it back
+            if self.get_position() != (self.data["x"], self.data["y"]):
+                self.move(self.data["x"], self.data["y"])
+        else:
+            self.data["x"], self.data["y"] = self.get_position()
         self.data["w"], self.data["h"] = self.get_size()
         self.app.save_later()
         return False
