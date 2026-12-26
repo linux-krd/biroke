@@ -11,7 +11,8 @@ Sticky notes for the Ubuntu desktop
 </div>
 
 ---
-
+![](https://github.com/linux-krd/biroke/blob/main/Screenshot_From_2026-12-26_01-13-50.jpg)
+---
 <a id="ku"></a>
 <div dir="rtl">
 
